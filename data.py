@@ -39,3 +39,7 @@ print(res_trump["Sentiment"].value_counts())
 
 print("Biden Sentiment :")
 print(res_biden["Sentiment"].value_counts())
+
+##Extraction au format CSV
+res_trump.merge(res_biden)
+res_trump.to_csv('./model/data.csv')
