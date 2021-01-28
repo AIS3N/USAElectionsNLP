@@ -12,6 +12,8 @@ print(df.head())
 print(df.info())
 df = df.drop(columns=['tweet_id', 'collected_at', 'user_description', 'source', 'user_followers_count'])
 df = df.dropna()
+df_na = df.copy()
+df_na = df_na.loc[df_na['continent'] == "North America"]
 
 subjectivity_data = df["tweet"].apply(lambda x: TextBlob(x).sentiment.subjectivity)
 polarity_data = df["tweet"].apply(lambda x: TextBlob(x).sentiment.polarity)
@@ -21,7 +23,16 @@ df_trump = {
     'Tweet': "'" + df["tweet"] + "'", "lat": df["lat"], "long": df["long"],'Subjectivity': subjectivity_data, 'Polarity': polarity_data, "Sentiment": res_data
 }
 res_trump = pd.DataFrame(df_trump)
+print("Trump Dataframe")
 print(res_trump.head())
+
+df_trump_na = {
+    'Tweet': "'" + df_na["tweet"] + "'", "lat": df_na["lat"], "long": df_na["long"],'Subjectivity': subjectivity_data, 'Polarity': polarity_data, "Sentiment": res_data
+}
+res_trump_na = pd.DataFrame(df_trump_na)
+res_trump_na = res_trump_na.dropna()
+print("Trump NA Dataframe")
+print(res_trump_na.head())
 
 df = pd.read_csv("tweets_biden.csv", lineterminator='\n')
 print(df.head())
@@ -93,3 +104,6 @@ plt.savefig("map_biden.png")
 # Extraction au format CSV
 res_trump.merge(res_biden)
 res_trump.to_csv('./model/data.csv', quotechar="'")
+
+# Extraction au format CSV
+res_trump_na.to_csv('./model/data_trump_na.csv', quotechar="'")
