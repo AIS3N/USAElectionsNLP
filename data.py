@@ -18,7 +18,7 @@ polarity_data = df["tweet"].apply(lambda x: TextBlob(x).sentiment.polarity)
 res_data = polarity_data.apply(lambda x: 'positive' if x > 0 else 'neutral' if x == 0 else 'negative')
 
 df_trump = {
-    'Tweet': df["tweet"], "lat": df["lat"], "long": df["long"],'Subjectivity': subjectivity_data, 'Polarity': polarity_data, "Sentiment": res_data
+    'Tweet': "'" + df["tweet"] + "'", "lat": df["lat"], "long": df["long"],'Subjectivity': subjectivity_data, 'Polarity': polarity_data, "Sentiment": res_data
 }
 res_trump = pd.DataFrame(df_trump)
 print(res_trump.head())
@@ -92,4 +92,4 @@ plt.savefig("map_biden.png")
 
 # Extraction au format CSV
 res_trump.merge(res_biden)
-res_trump.to_csv('./model/data.csv')
+res_trump.to_csv('./model/data.csv', quotechar="'")
