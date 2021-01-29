@@ -1,15 +1,23 @@
+from os import read
 import pandas as pd
 import numpy as np
 import re
 import nltk 
+import csv
 from nltk.tokenize import word_tokenize
 from string import punctuation 
 from nltk.corpus import stopwords 
 from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
 
-stopwords = set(stopwords.words('english') + list(punctuation))
+
+filename = 'data_extract.csv'
+
+tweets = []
+sentiments = []
 all_words = []
 
+stopwords = set(stopwords.words('english') + list(punctuation))
 def cleanData(tweet):
     tweet = tweet.lower() # convert text to lower-case
     tweet = re.sub('((www\.[^\s]+)|(https?://[^\s]+))', 'URL', tweet) # remove URLs
@@ -18,16 +26,15 @@ def cleanData(tweet):
     tweet = word_tokenize(tweet) # remove repeated characters (helloooooooo into hello)
     return [word for word in tweet if word not in stopwords]
 
-df = pd.read_csv('data.csv')
+with open(filename, newline='') as csvfile:
+        reader = csv.reader(csvfile)
+        for row in reader:
+            tweets.append((cleanData(row[0]), row[1]))
 
-df = df[['Tweet', 'Sentiment']]
+tweets_train, tweets_test = train_test_split(tweets, test_size=0.3)
 
-df["Tweet"] = df["Tweet"].apply(lambda x: cleanData(x))
-
-train, test = train_test_split(df, test_size=0.2)
-
-for tweet in train['Tweet']:
-    all_words.extend(tweet)
+for (text,sentiments) in tweets_train:
+    all_words.extend(text)
 
 wordlist = nltk.FreqDist(all_words)
 word_features = wordlist.keys()
@@ -39,14 +46,12 @@ def extract_features(tweet):
         features['contains(%s)' % word] = (word in tweet_words)
     return features
 
-trainingFeatures = nltk.classify.apply_features(extract_features, train.values.tolist())
+trainingFeatures = nltk.classify.apply_features(extract_features, tweets_train)
 NBayesClassifier = nltk.NaiveBayesClassifier.train(trainingFeatures)
 
+NBayesClassifier.show_most_informative_features()
 
+NBResultLabels = [NBayesClassifier.classify(extract_features(tweet[0])) for tweet in tweets_test]
+testLabel = [tweet[1] for tweet in tweets_test]
 
-NBResultLabels = [NBayesClassifier.classify(extract_features(tweet[0])) for tweet in test['Tweet'].to_list()]
-# get the majority vote
-
-print("Positive Sentiment Percentage = " + str(100*NBResultLabels.count('positive')/len(NBResultLabels)) + "%")
-print("Negative Sentiment Percentage = " + str(100*NBResultLabels.count('negative')/len(NBResultLabels)) + "%")
-print("Neutral Sentiment Percentage = " + str(100*NBResultLabels.count('neutral')/len(NBResultLabels)) + "%")
+print(accuracy_score(testLabel, NBResultLabels))
